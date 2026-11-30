@@ -3,7 +3,7 @@
 import * as React from "react"
 import Autoplay from "embla-carousel-autoplay"
 import Image from "next/image"
-import { useReducedMotion } from "motion/react"
+import { motion, useReducedMotion } from "motion/react"
 
 import {
   Carousel,
@@ -13,7 +13,8 @@ import {
 } from "@/components/ui/carousel"
 import { cn } from "@/lib/utils"
 
-import type { PiezaHero } from "../types"
+import { TEXTO_HERO_POR_DEFECTO } from "../placements"
+import type { AlineacionTexto, PiezaHero } from "../types"
 
 /**
  * Primer slide del homepage: la fotografía ocupa la mitad del viewport
@@ -74,9 +75,22 @@ import type { PiezaHero } from "../types"
  * busca de clases completas y una compuesta (`min-${ALTO_SLIDE}`) no genera
  * CSS.
  */
+/**
+ * MÓVIL: el slide mide el 75% del alto de la pieza vertical (`home-mobile-N`,
+ * 390×844 → 390×633) en vez de la mitad del viewport. Con `object-cover` y
+ * `object-top` el recorte, si lo hay, cae en la parte INFERIOR de la foto. Para
+ * cambiar el alto, tocar el segundo número (más bajo = más corto).
+ * DESKTOP (`md`+): la mitad del viewport, como arriba.
+ *
+ * El alto mínimo solo aplica desde `md` o si no hay ninguna pieza (banda
+ * negra): en móvil con piezas, un mínimo así dejaría una franja negra bajo la
+ * foto.
+ */
 const ALTO_SLIDE =
-  "h-[max(20rem,calc((100svh-var(--catalogo-chrome-height))/2))]"
+  "aspect-[390/633] md:aspect-auto md:h-[max(20rem,calc((100svh-var(--catalogo-chrome-height))/2))]"
 const ALTO_MINIMO =
+  "md:min-h-[max(20rem,calc((100svh-var(--catalogo-chrome-height))/2))]"
+const ALTO_MINIMO_SIN_PIEZAS =
   "min-h-[max(20rem,calc((100svh-var(--catalogo-chrome-height))/2))]"
 
 /** Cada cuánto cambia la pieza. Mismo criterio que los banners: es una
@@ -92,6 +106,36 @@ const AUTOPLAY_OPCIONES = {
   stopOnInteraction: false,
   stopOnMouseEnter: true,
 } as const
+
+/**
+ * Cómo se acomoda el copy según `alineacion`, SOLO desde `md` (en móvil va
+ * siempre arriba a la izquierda). Cada entrada lleva sus clases COMPLETAS y
+ * literales para que Tailwind las genere.
+ *  - `velo`: el degradado de legibilidad se apoya del lado del texto.
+ *  - `bloque`: `text-align` del contenedor.
+ *  - `item`: empuja el titular y la bajada (que tienen `max-w`) al lado
+ *    correspondiente.
+ */
+const ESTILO_ALINEACION: Record<
+  AlineacionTexto,
+  { velo: string; bloque: string; item: string }
+> = {
+  left: {
+    velo: "md:bg-gradient-to-r md:from-black/85 md:via-black/45 md:to-transparent",
+    bloque: "md:text-left",
+    item: "",
+  },
+  center: {
+    velo: "md:bg-none md:bg-black/55",
+    bloque: "md:text-center",
+    item: "md:mx-auto",
+  },
+  right: {
+    velo: "md:bg-gradient-to-l md:from-black/85 md:via-black/45 md:to-transparent",
+    bloque: "md:text-right",
+    item: "md:ml-auto",
+  },
+}
 
 export function HeroSection({ imagenes }: { imagenes: PiezaHero[] }) {
   const [api, setApi] = React.useState<CarouselApi>()
@@ -119,11 +163,18 @@ export function HeroSection({ imagenes }: { imagenes: PiezaHero[] }) {
     api.on("reInit", () => setCurrent(api.selectedScrollSnap()))
   }, [api])
 
+  // La pieza activa manda el copy y su alineación. Sin piezas (banda negra) se
+  // usa el copy por defecto, alineado a la izquierda.
+  const activa = imagenes[current] ?? imagenes[0]
+  const texto = activa?.texto ?? TEXTO_HERO_POR_DEFECTO
+  const estilo = ESTILO_ALINEACION[activa?.alineacion ?? "left"]
+
   return (
     <section
       className={cn(
         "relative isolate w-full overflow-hidden bg-[var(--color-ink)]",
-        ALTO_MINIMO
+        ALTO_MINIMO,
+        imagenes.length === 0 && ALTO_MINIMO_SIN_PIEZAS
       )}
     >
       {imagenes.length > 0 ? (
@@ -141,6 +192,19 @@ export function HeroSection({ imagenes }: { imagenes: PiezaHero[] }) {
                 key={imagen.slug}
                 className={cn("relative basis-full pl-0", ALTO_SLIDE)}
               >
+                {imagen.movil ? (
+                  // Pieza vertical propia de móvil: se muestra bajo `md` y la
+                  // de escritorio queda oculta, como en `promo-banner.tsx`.
+                  <Image
+                    src={imagen.movil.url}
+                    alt=""
+                    fill
+                    priority={i === 0}
+                    sizes="100vw"
+                    // `object-top`: si hay recorte, cae abajo.
+                    className="object-cover object-top md:hidden"
+                  />
+                ) : null}
                 <Image
                   src={imagen.url}
                   alt=""
@@ -149,12 +213,14 @@ export function HeroSection({ imagenes }: { imagenes: PiezaHero[] }) {
                   // LCP de la portada.
                   priority={i === 0}
                   sizes="100vw"
-                  // El encuadre de móvil lo trae cada pieza (`placements.ts`):
-                  // en un viewport angosto solo se ve un tercio del master y
-                  // cada fotografía compuso el motivo en un sitio distinto.
+                  // Sin pieza de móvil, el encuadre lo trae cada pieza
+                  // (`placements.ts`): en un viewport angosto solo se ve un
+                  // tercio del master.
                   className={cn(
                     "object-cover md:object-center",
-                    imagen.encuadreMovil
+                    imagen.movil
+                      ? "hidden md:block"
+                      : imagen.encuadreMovil
                   )}
                 />
               </CarouselItem>
@@ -164,17 +230,21 @@ export function HeroSection({ imagenes }: { imagenes: PiezaHero[] }) {
       ) : null}
 
       {/* Velo de legibilidad. Cambia de EJE con el breakpoint porque el texto
-          también lo hace: en móvil cae desde arriba (el copy va arriba y el
-          motivo queda limpio abajo) y desde `md` barre de izquierda a derecha,
-          que es donde se apoya el copy y donde el arte deja el aire. */}
+          también lo hace: en móvil el copy va ABAJO, a la izquierda, así que el
+          velo sube desde el borde inferior; desde `md` barre hacia el lado de
+          la `alineacion`, que es donde el arte deja el aire. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-black/80 via-black/55 to-black/20 md:bg-gradient-to-r md:from-black/85 md:via-black/45 md:to-transparent"
+        className={cn(
+          "pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black/80 via-black/40 to-transparent",
+          estilo.velo
+        )}
       />
 
       {/* `pointer-events-none` en el bloque de texto: encima va el arrastre del
-          carrusel, y una capa a pantalla completa lo tragaría entero. */}
-      <div className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-center">
+          carrusel, y una capa a pantalla completa lo tragaría entero. En móvil
+          se ancla al borde inferior de la foto, por encima de los dots. */}
+      <div className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-end pb-[var(--space-12)] md:justify-center md:pb-0">
         {/* Se sale del `--container-wide` del resto de la página A PROPÓSITO:
             el hero es la única sección full-bleed y el arte original apoyaba
             el copy a ~5% del borde. Metido en el contenedor arrancaba a 13.75%
@@ -182,18 +252,40 @@ export function HeroSection({ imagenes }: { imagenes: PiezaHero[] }) {
 
             La escala va a ~2/3 de la que tenía con el hero a pantalla
             completa: con la mitad de alto, titular y texto tienen que caber
-            sin tocar los dots. */}
-        <div className="w-full px-6 md:px-[5vw]">
-          <h1 className="max-w-[20ch] text-[2rem] leading-[0.95] font-bold tracking-[-0.02em] text-[var(--color-on-ink)] sm:text-[2.5rem] md:text-[min(4vw,3.5rem)] lg:text-[clamp(2.25rem,2.9vw,3.5rem)]">
-            Acompañar en todo momento a nuestros clientes,
+            sin tocar los dots.
+
+            El copy cambia con la pieza activa (`texto`) y se alinea según su
+            `alineacion`. `key` reinicia el fundido en cada cambio de pieza. */}
+        <motion.div
+          key={activa?.slug ?? "base"}
+          initial={reduce ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.5 }}
+          className={cn("w-full px-6 md:px-[5vw]", estilo.bloque)}
+        >
+          <h1
+            className={cn(
+              "max-w-[20ch] text-[2rem] leading-[0.95] font-bold tracking-[-0.02em] text-[var(--color-on-ink)] sm:text-[2.5rem] md:text-[min(4vw,3.5rem)] lg:text-[clamp(2.25rem,2.9vw,3.5rem)]",
+              estilo.item
+            )}
+          >
+            {texto.titulo}
           </h1>
-          <p className="mt-[var(--space-4)] max-w-[40ch] text-base leading-[1.5] text-[var(--color-on-ink)] md:text-[min(1.6vw,1.25rem)] lg:text-[clamp(1rem,1.05vw,1.25rem)]">
-            Y garantizar un servicio con los mejores estándares,{" "}
-            <strong className="font-bold">
-              ha sido y será nuestra mayor promesa.
-            </strong>
+          <p
+            className={cn(
+              "mt-[var(--space-4)] max-w-[40ch] text-base leading-[1.5] text-[var(--color-on-ink)] md:text-[min(1.6vw,1.25rem)] lg:text-[clamp(1rem,1.05vw,1.25rem)]",
+              estilo.item
+            )}
+          >
+            {texto.bajada}
+            {texto.bajadaEnfasis ? (
+              <>
+                {" "}
+                <strong className="font-bold">{texto.bajadaEnfasis}</strong>
+              </>
+            ) : null}
           </p>
-        </div>
+        </motion.div>
       </div>
 
       {/* Los dots son el único control, como en los banners: con dos piezas

@@ -23,8 +23,31 @@ export interface ImagenSitio {
  * del master — ver `PiezaHeroDeclarada`.
  */
 export interface PiezaHero extends ImagenSitio {
-  /** Clase de `object-position` para móvil (`<md`). */
-  encuadreMovil: string
+  /** Pieza vertical propia de móvil (`<md`), si está subida; si no, `null`. */
+  movil: ImagenSitio | null
+  /** Respaldo sin pieza de móvil: clase de `object-position` en `<md`. */
+  encuadreMovil?: string
+  /** Hacia dónde se alinea el texto sobre esta pieza (desde `md`). */
+  alineacion: AlineacionTexto
+  /** Titular y bajada que se muestran cuando esta pieza está activa. */
+  texto: TextoHero
+}
+
+/** Alineación horizontal del bloque de texto del hero, desde `md`. */
+export type AlineacionTexto = "left" | "center" | "right"
+
+/**
+ * El copy de una pieza del hero. Vive en el código (`placements.ts`) por la
+ * misma razón que el `alt` de los banners: sin API no hay metadato que viaje
+ * con la imagen, así que cambiarlo requiere desplegar.
+ */
+export interface TextoHero {
+  /** Titular (`h1`). Termina en coma si la bajada lo continúa. */
+  titulo: string
+  /** Bajada, en texto normal. */
+  bajada: string
+  /** Cierre de la bajada, en negrita. Opcional. */
+  bajadaEnfasis?: string
 }
 
 /**
