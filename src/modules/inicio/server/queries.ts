@@ -2,7 +2,7 @@ import "server-only"
 
 import { BASE_URL, resolverImagenSitio } from "@/lib/site-assets"
 
-import { PIEZAS_HERO, PLACEMENTS_BANNER } from "../placements"
+import { PIEZAS_HERO, PLACEMENTS_BANNER, RUTA_CATALOGO } from "../placements"
 import {
   manifiestoMarcasSchema,
   nombreDesdeSlug,
@@ -80,6 +80,7 @@ export async function listarBanners(): Promise<BannerSitio[]> {
             ? { slug: placement.movil, url: urlMovil }
             : null,
         alt: placement.alt,
+        href: placement.href ?? RUTA_CATALOGO,
       } satisfies BannerSitio
     })
   )

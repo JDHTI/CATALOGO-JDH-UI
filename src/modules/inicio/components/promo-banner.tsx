@@ -3,6 +3,7 @@
 import * as React from "react"
 import Autoplay from "embla-carousel-autoplay"
 import Image from "next/image"
+import Link from "next/link"
 import { useReducedMotion } from "motion/react"
 
 import {
@@ -129,9 +130,17 @@ export function PromoBanner({ banners }: { banners: BannerSitio[] }) {
         <CarouselContent>
           {banners.map((banner, i) => (
             <CarouselItem key={banner.id} className="basis-full">
-              <div
+              {/* Toda la pieza es un enlace al destino del banner (por defecto
+                  el catálogo). `aria-label` lleva el texto del arte: en
+                  escritorio la `<Image>` va `aria-hidden` y el enlace
+                  quedaría sin nombre. Embla cancela el clic al terminar un
+                  arrastre, así que deslizar no navega. */}
+              <Link
+                href={banner.href}
+                aria-label={banner.alt}
+                draggable={false}
                 className={cn(
-                  "relative w-full overflow-hidden rounded-[var(--jdh-radius-md)] bg-[var(--color-surface-subtle)]",
+                  "relative block w-full overflow-hidden rounded-[var(--jdh-radius-md)] bg-[var(--color-surface-subtle)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                   RELACION_MOVIL,
                   RELACION_ESCRITORIO
                 )}
@@ -167,7 +176,7 @@ export function PromoBanner({ banners }: { banners: BannerSitio[] }) {
                     className="object-cover"
                   />
                 )}
-              </div>
+              </Link>
             </CarouselItem>
           ))}
         </CarouselContent>

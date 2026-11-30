@@ -8,6 +8,8 @@
  * ocupa cada hueco— se declaran en `placements.ts`.
  */
 
+import type { Route } from "next"
+
 /** Una pieza ya resuelta: existe en el bucket y tiene URL servible. */
 export interface ImagenSitio {
   /** Slug del placement (`home-1-desktop`). Identidad estable de la pieza. */
@@ -61,4 +63,9 @@ export interface BannerSitio {
    * cambiar su texto alternativo sí.
    */
   alt: string
+  /**
+   * Destino del clic sobre la pieza (ruta interna). Viene de `placements.ts`,
+   * por defecto el catálogo.
+   */
+  href: Route
 }
