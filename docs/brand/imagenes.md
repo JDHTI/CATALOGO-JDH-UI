@@ -107,15 +107,11 @@ monitor de 1920×1080, 1920 × 916.
 - **ENCUADRE, que sí condiciona la composición:** `object-cover` recorta.
   - **Escritorio (`md`+):** anclado al CENTRO. Con la caja más apaisada que el
     16:9 del master (1920×916 ≈ 2.1:1) se recorta arriba y abajo.
-  - **Móvil (<768px):** se ve una franja vertical de **apenas un tercio del
-    master a lo ancho**. Qué tercio lo decide cada pieza, con su propio
-    `encuadreMovil` en `src/modules/inicio/placements.ts` — no hay un valor
-    que sirva para todas. Hoy: `home-desktop-1` va a `62%` (ahí está el
-    camión) y `home-desktop-2` a `object-right` (ahí está el equipo).
-    **Al entregar una pieza nueva, di dónde queda el motivo**: si nadie ajusta
-    ese valor, el recorte por defecto se lo puede comer entero.
+  - **Móvil (<768px):** cada hueco trae su pieza vertical `home-mobile-N`.
+    Sin ella se ve **apenas un tercio del master a lo ancho** y qué tercio lo
+    decide `encuadreMovil` en `src/modules/inicio/placements.ts`.
 - **Ubicación: la carpeta `site/hero/` del bucket**, con los slugs
-  **`home-desktop-1`** y **`home-desktop-2`**:
+  **`home-desktop-1/2/3`** y **`home-mobile-1/2/3`**:
 
   ```bash
   pnpm site-images:upload -- --categoria=hero --slug=home-desktop-1 --archivo=./hero.png
@@ -127,11 +123,21 @@ monitor de 1920×1080, 1920 × 916.
   queda quieto y no se dibujan los dots. El slug viejo `home-desktop` (la pieza
   con el copy quemado) sigue en el bucket pero ya **no** está en la lista.
 
-- Cada hueco es **una sola pieza** para todos los anchos, solo cambia el
-  anclaje del recorte. Aunque el slug diga `-desktop`, no hay un `home-mobile`
-  en uso; si el recorte a la derecha no basta para móvil, la salida es una
-  pieza propia y una segunda `<Image>` con `md:hidden`, como ya hacen los
-  banners.
+- **Texto y alineación por pieza** (`PIEZAS_HERO` en `placements.ts`): cada
+  entrada admite `alineacion` (`"left"` por defecto, `"center"` o `"right"`,
+  solo desde `md`; en móvil el copy va siempre a la izquierda y ABAJO de la
+  foto) y
+  `texto` (`titulo`, `bajada`, `bajadaEnfasis` opcional). Sin `texto` usa
+  `TEXTO_HERO_POR_DEFECTO`. El copy cambia con la pieza activa y el velo
+  oscuro se apoya del lado del texto. Hoy: 1 izquierda (texto institucional),
+  2 derecha y 3 izquierda (textos de muestra HoReCa, por aprobar). Elegir la
+  alineación según dónde dejó aire el arte.
+
+- **Cada hueco tiene dos piezas**: `home-desktop-N` (1920×458) y
+  `home-mobile-N` (vertical, 390×844), las dos en `site/hero/`. Bajo `md` se
+  muestra la de móvil con una segunda `<Image>` `md:hidden`, como los banners.
+  Hoy hay tres huecos (`N` = 1, 2, 3). Si falta la de móvil, se recorta la de
+  escritorio con `encuadreMovil` (opcional, en `placements.ts`).
 
 - **No hay respaldo local.** Sin ninguna pieza subida la sección se dibuja como
   una banda negra del mismo alto, con el copy blanco encima: legible, sin

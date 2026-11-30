@@ -16,6 +16,8 @@
 
 import type { Route } from "next"
 
+import type { AlineacionTexto, TextoHero } from "./types"
+
 /**
  * Las piezas del hero, EN ORDEN DE ROTACIÓN: se publican TODAS las que estén
  * subidas y el hero las alterna solo. Antes era una lista de candidatos y se
@@ -29,22 +31,54 @@ import type { Route } from "next"
  *
  * `home-desktop` (la pieza vieja, con el copy quemado) queda FUERA de la lista
  * a propósito: sigue en el bucket pero ya no se publica.
+ *
+ * Cada pieza trae su versión de móvil (`home-mobile-N`, vertical 390×844): en
+ * `<md` se muestra esa en vez de recortar la de escritorio. Las de escritorio
+ * miden 1920×458 (4,2:1).
  */
 export const PIEZAS_HERO: PiezaHeroDeclarada[] = [
   {
     slug: "home-desktop-1",
-    // El camión vive en el centro-derecha del master (≈59% del ancho). Con
-    // `object-right` la ventana de móvil caía en la carretera y el vehículo
-    // quedaba fuera de cuadro; 62% lo centra en el recorte.
-    encuadreMovil: "object-[62%_center]",
+    movil: "home-mobile-1",
+    alineacion: "left",
+    // Sin `texto`: usa TEXTO_HERO_POR_DEFECTO (el mensaje institucional).
   },
   {
     slug: "home-desktop-2",
-    // El equipo ya está pegado al lado derecho del master: el anclaje a la
-    // derecha lo deja completo.
-    encuadreMovil: "object-right",
+    movil: "home-mobile-2",
+    alineacion: "right",
+    // Texto de muestra para el canal institucional / HoReCa. Reemplazar por el
+    // aprobado por mercadeo.
+    texto: {
+      titulo: "Abastece tu restaurante u hotel sin complicaciones,",
+      bajada:
+        "Pedidos en línea, entregas puntuales y un portafolio completo para el canal institucional,",
+      bajadaEnfasis: "todo en un solo lugar.",
+    },
+  },
+  {
+    slug: "home-desktop-3",
+    movil: "home-mobile-3",
+    alineacion: "left",
+    // Texto de muestra (HoReCa). Reemplazar por el aprobado por mercadeo.
+    texto: {
+      titulo: "Todo para la cocina de tu negocio,",
+      bajada:
+        "Alimentos, menaje, aseo y desechables para cocinas profesionales,",
+      bajadaEnfasis: "con más de 30 años de respaldo.",
+    },
   },
 ]
+
+/**
+ * Copy que usa una pieza que no declara `texto`, y el de la banda negra cuando
+ * no hay ninguna pieza subida.
+ */
+export const TEXTO_HERO_POR_DEFECTO: TextoHero = {
+  titulo: "Acompañar en todo momento a nuestros clientes,",
+  bajada: "Y garantizar un servicio con los mejores estándares,",
+  bajadaEnfasis: "ha sido y será nuestra mayor promesa.",
+}
 
 /** Una pieza del hero tal como se declara aquí, antes de resolverla contra el
  *  bucket. La resuelta (`PiezaHero` en `types.ts`) le añade la URL. */
@@ -52,14 +86,27 @@ export interface PiezaHeroDeclarada {
   /** Slug en `site/hero/`. Nombra el placement, no la campaña. */
   slug: string
   /**
-   * `object-position` de esta pieza **en móvil** (`<md`), como clase de
-   * Tailwind. En escritorio todas van centradas: la caja es apaisada y el
-   * recorte solo quita arriba y abajo. En un viewport angosto, en cambio,
-   * `object-cover` deja ver apenas un tercio del master a lo ancho, y dónde
-   * cae ese tercio depende de dónde compuso el motivo cada fotografía — no
-   * hay un valor que sirva para las dos.
+   * Slug de la pieza vertical de móvil (`<md`) en `site/hero/`. Si está
+   * subida, en móvil se muestra ella y la de escritorio queda oculta. Si falta,
+   * se recorta la de escritorio con `encuadreMovil`.
    */
-  encuadreMovil: string
+  movil?: string
+  /**
+   * Respaldo cuando NO hay pieza de móvil: `object-position` de la pieza de
+   * escritorio en `<md`, como clase de Tailwind. En un viewport angosto
+   * `object-cover` deja ver apenas un tercio del master a lo ancho, y dónde
+   * cae ese tercio depende de dónde compuso el motivo cada fotografía.
+   */
+  encuadreMovil?: string
+  /**
+   * Alineación del texto sobre esta pieza, desde `md` (en móvil el copy va
+   * siempre abajo, a la izquierda). Por defecto `"left"`. Debe coincidir con
+   * dónde dejó aire el arte: `"right"` para una pieza con el motivo a la
+   * izquierda, `"center"` para una con el centro libre.
+   */
+  alineacion?: AlineacionTexto
+  /** Copy de esta pieza. Por defecto, `TEXTO_HERO_POR_DEFECTO`. */
+  texto?: TextoHero
 }
 
 /** Un hueco publicitario: dos archivos, uno por formato. */

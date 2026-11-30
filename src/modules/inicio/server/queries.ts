@@ -2,7 +2,12 @@ import "server-only"
 
 import { BASE_URL, resolverImagenSitio } from "@/lib/site-assets"
 
-import { PIEZAS_HERO, PLACEMENTS_BANNER, RUTA_CATALOGO } from "../placements"
+import {
+  PIEZAS_HERO,
+  PLACEMENTS_BANNER,
+  RUTA_CATALOGO,
+  TEXTO_HERO_POR_DEFECTO,
+} from "../placements"
 import {
   manifiestoMarcasSchema,
   nombreDesdeSlug,
@@ -44,8 +49,20 @@ import type { BannerSitio, LogoMarca, PiezaHero } from "../types"
 export async function obtenerHero(): Promise<PiezaHero[]> {
   const resueltas = await Promise.all(
     PIEZAS_HERO.map(async (pieza): Promise<PiezaHero | null> => {
-      const url = await resolverImagenSitio("hero", pieza.slug)
-      return url ? { ...pieza, url } : null
+      const [url, urlMovil] = await Promise.all([
+        resolverImagenSitio("hero", pieza.slug),
+        pieza.movil ? resolverImagenSitio("hero", pieza.movil) : null,
+      ])
+      if (!url) return null
+      return {
+        slug: pieza.slug,
+        url,
+        movil:
+          pieza.movil && urlMovil ? { slug: pieza.movil, url: urlMovil } : null,
+        encuadreMovil: pieza.encuadreMovil,
+        alineacion: pieza.alineacion ?? "left",
+        texto: pieza.texto ?? TEXTO_HERO_POR_DEFECTO,
+      }
     })
   )
 
