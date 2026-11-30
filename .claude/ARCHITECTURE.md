@@ -497,3 +497,20 @@ En la misma tanda, sin impacto estructural:
 - El variant `dark:` sigue el tema de la página, no el del ámbito. El único caso que lo nota, el tinte `dark:bg-input/30` de inputs, select y checkbox, se neutraliza con una regla fuera de capa.
 - No meter en el ámbito componentes que dependan de `dark:` para su color principal.
 - Los portales (el desplegable del select, los toasts) salen del ámbito y se ven en el tema de la página.
+
+## 2026-11-30 — Contenido institucional en Markdown (`contenido/`)
+
+**Contexto:** la política de tratamiento de datos vivía en la tienda Shopify (`jdh.com.co/pages/copia-de-tratamiento-de-datos`), y el footer y el formulario de contacto ya enlazaban `/privacidad`, que era un 404. Hacía falta una página que cualquier persona pudiera actualizar sin saber React.
+
+**Decisión:** los textos institucionales viven como `.md` en `contenido/` (raíz del repo). `leerDocumento()` (`src/lib/contenido.ts`, `server-only`) los lee con `fs`, toma el `# Título` para el `<h1>` y el `<title>`, y `<Markdown>` (`src/components/common/markdown.tsx`) los pinta con `react-markdown` + `remark-gfm`, con un mapeo de clases por elemento sobre los tokens de DESIGN.md. Primera página: `/privacidad`.
+
+- Se descartó **MDX**: permite JSX dentro del texto, que es justo lo que no debe tocar quien edita una política. También se descartó **`@tailwindcss/typography`**, porque trae su propia escala y sus propios colores, que habría que pisar uno a uno para volver al monocromo.
+- Se descartó un **CMS o el API**: hoy hay una sola página y cambia poco. Git ya da historial, revisión y autoría de cada cambio legal.
+- El **HTML crudo se ignora** (no hay `rehype-raw`). Nadie puede colar un `<script>` ni romper el layout desde el contenido.
+- No es un módulo del registro: no tiene nav, permisos ni datos de dominio. Es infraestructura compartida, como lo serán `/terminos` y `/faq`.
+
+**Consecuencias:**
+
+- Las páginas son **estáticas** (`○` en `next build`): el `.md` se lee en el build y queda dentro del HTML. Un cambio de texto llega con el siguiente despliegue. Si una de estas páginas pasara a dinámica, la imagen standalone no trae `contenido/` y habría que sumarlo a `outputFileTracingIncludes`.
+- `.dockerignore` excluye `*.md` y ahora tiene la excepción `!contenido/**/*.md`. Sin ella, el build de la imagen falla con ENOENT.
+- Guía para quien edita: `contenido/README.md`.
