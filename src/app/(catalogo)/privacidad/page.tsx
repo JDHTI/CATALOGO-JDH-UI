@@ -22,8 +22,13 @@ export default async function PrivacidadPage() {
 
   return (
     <CatalogoPage className="py-8 md:py-12">
-      <SectionHeader title={titulo} />
-      <Markdown className="mt-6">{cuerpo}</Markdown>
+      {/* Columna de lectura centrada: título y texto comparten el ancho de
+          65ch del cuerpo (DESIGN.md §2.4), así los márgenes quedan parejos
+          en vez de un bloque pegado a la izquierda del contenedor ancho. */}
+      <article className="mx-auto max-w-[65ch]">
+        <SectionHeader title={titulo} />
+        <Markdown className="mt-6">{cuerpo}</Markdown>
+      </article>
     </CatalogoPage>
   )
 }

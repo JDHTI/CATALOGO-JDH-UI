@@ -1,4 +1,6 @@
 import { Phone } from "lucide-react"
+import type { Route } from "next"
+import Link from "next/link"
 
 import { Logo } from "@/components/common/logo"
 import { InstagramIcon } from "@/components/icons/instagram-icon"
@@ -12,7 +14,8 @@ import { siteConfig } from "@/config/site"
  * light, fixed white "paper" chrome with black text/logo in dark (otherwise it
  * would blend into the dark background). Server Component: its config carries
  * no icons, so nothing crosses the RSC boundary; the inversion is pure `dark:`
- * CSS. Institutional/support links are plain `<a>` until their pages exist.
+ * CSS. Links whose page exists (`pagina: true` in the config) use `<Link>`;
+ * the rest stay plain `<a>` until their pages exist.
  */
 /**
  * Títulos de columna en Centrale Sans Medium, versalitas con tracking amplio
@@ -25,6 +28,9 @@ const TITULO_COLUMNA =
 /** Enlaces de contacto con ícono: el ícono es decorativo, el texto lo nombra. */
 const ENLACE_CONTACTO =
   "flex w-fit items-center gap-2 underline-offset-4 hover:underline"
+
+const ENLACE_COLUMNA =
+  "text-sm text-[var(--color-on-ink)] transition-colors hover:text-[var(--color-on-ink-muted)] dark:text-[var(--color-on-paper)] dark:hover:text-[var(--color-on-paper-muted)]"
 
 export function AppFooter() {
   const year = new Date().getFullYear()
@@ -71,21 +77,27 @@ export function AppFooter() {
             <ul className="space-y-2">
               {column.links.map((link) => (
                 <li key={link.href}>
-                  <a
-                    href={link.href}
-                    {...(link.externo
-                      ? { target: "_blank", rel: "noopener noreferrer" }
-                      : {})}
-                    className="text-sm text-[var(--color-on-ink)] transition-colors hover:text-[var(--color-on-ink-muted)] dark:text-[var(--color-on-paper)] dark:hover:text-[var(--color-on-paper-muted)]"
-                  >
-                    {link.label}
-                    {link.externo ? (
-                      <span className="sr-only">
-                        {" "}
-                        (abre en una pestaña nueva)
-                      </span>
-                    ) : null}
-                  </a>
+                  {link.pagina ? (
+                    <Link href={link.href as Route} className={ENLACE_COLUMNA}>
+                      {link.label}
+                    </Link>
+                  ) : (
+                    <a
+                      href={link.href}
+                      {...(link.externo
+                        ? { target: "_blank", rel: "noopener noreferrer" }
+                        : {})}
+                      className={ENLACE_COLUMNA}
+                    >
+                      {link.label}
+                      {link.externo ? (
+                        <span className="sr-only">
+                          {" "}
+                          (abre en una pestaña nueva)
+                        </span>
+                      ) : null}
+                    </a>
+                  )}
                 </li>
               ))}
             </ul>
