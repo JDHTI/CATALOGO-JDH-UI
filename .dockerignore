@@ -17,3 +17,6 @@ Dockerfile
 .dockerignore
 *.md
 !public/**/*.md
+# Contenido editable (política de datos…): `next build` lo lee para generar
+# las páginas. Sin esta excepción el build de la imagen falla con ENOENT.
+!contenido/**/*.md
