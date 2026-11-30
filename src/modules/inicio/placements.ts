@@ -14,6 +14,8 @@
  * va ANTES del índice (`home-desktop-1`, no `home-1-desktop`).
  */
 
+import type { Route } from "next"
+
 import type { AlineacionTexto, TextoHero } from "./types"
 
 /**
@@ -124,7 +126,16 @@ export interface PlacementBanner {
    * requiere despliegue — ver `types.ts`.
    */
   alt: string
+  /**
+   * A dónde lleva el clic sobre el banner. Por defecto el listado del catálogo
+   * (`RUTA_CATALOGO`). Admite cualquier ruta interna, p. ej. una categoría
+   * (`/productos?categoria=…`) o `/promociones`.
+   */
+  href?: Route
 }
+
+/** Destino por defecto del clic en un banner: el catálogo completo. */
+export const RUTA_CATALOGO: Route = "/productos"
 
 /**
  * Los dos huecos publicitarios del homepage, en el orden en que rotan.
@@ -138,12 +149,14 @@ export const PLACEMENTS_BANNER: PlacementBanner[] = [
     id: "home-1",
     escritorio: "home-desktop-1",
     movil: "home-mobile-1",
-    alt: "Banner publicitario del catálogo JDH.",
+    alt: "Insumos que impulsan tu cocina. Calidad y rendimiento en cada presentación para hoteles, restaurantes y cafeterías. Explorar catálogo.",
+    href: RUTA_CATALOGO,
   },
   {
     id: "home-2",
     escritorio: "home-desktop-2",
     movil: "home-mobile-2",
-    alt: "Banner publicitario del catálogo JDH.",
+    alt: "Inspira tu menú con los mejores ingredientes. Soluciones culinarias que potencian el sabor de todas tus preparaciones. Explorar catálogo.",
+    href: RUTA_CATALOGO,
   },
 ]

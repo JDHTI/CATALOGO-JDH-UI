@@ -63,6 +63,10 @@ es más baja y más apaisada que la primera versión.
   sobreescribe `home-desktop-1`, no se sube `blackfriday-2026`. Así la URL
   nunca cambia. Añadir un TERCER banner sí requiere tocar el código.
 - Rotan en el orden declarado en `placements.ts` (`home-1`, luego `home-2`).
+- **Toda la pieza es un enlace** al catálogo (`/productos`). El destino se
+  cambia por banner con `href` en `placements.ts` (cualquier ruta interna) y,
+  como el arte lleva el texto horneado, el `alt` debe transcribirlo: es también
+  el nombre accesible del enlace. Deslizar el carrusel no navega.
 - El comando reencoda a WebP, así que puedes entregar PNG/JPG/TIFF/AVIF.
 
 ## 2. Banner de la página de productos
