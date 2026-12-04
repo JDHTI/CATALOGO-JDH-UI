@@ -111,7 +111,12 @@ const AUTOPLAY_OPCIONES = {
  * Cómo se acomoda el copy según `alineacion`, SOLO desde `md` (en móvil va
  * siempre arriba a la izquierda). Cada entrada lleva sus clases COMPLETAS y
  * literales para que Tailwind las genere.
- *  - `velo`: el degradado de legibilidad se apoya del lado del texto.
+ *  - `velo`: el degradado de legibilidad, SOLO detrás del texto. Se apaga
+ *    (`to-transparent`) donde termina la columna del copy —el titular mide
+ *    `20ch` desde un margen de `5vw`, ~45% del ancho en desktop—, así el resto
+ *    de la fotografía queda sin oscurecer. Antes barría hasta el borde opuesto
+ *    con 85%→45% y apagaba la foto entera. En `center` es una elipse alrededor
+ *    del bloque en vez de un velo plano a pantalla completa.
  *  - `bloque`: `text-align` del contenedor.
  *  - `item`: empuja el titular y la bajada (que tienen `max-w`) al lado
  *    correspondiente.
@@ -121,17 +126,17 @@ const ESTILO_ALINEACION: Record<
   { velo: string; bloque: string; item: string }
 > = {
   left: {
-    velo: "md:bg-gradient-to-r md:from-black/85 md:via-black/45 md:to-transparent",
+    velo: "md:bg-gradient-to-r md:from-black/65 md:via-black/35 md:via-30% md:to-transparent md:to-55%",
     bloque: "md:text-left",
     item: "",
   },
   center: {
-    velo: "md:bg-none md:bg-black/55",
+    velo: "md:bg-radial md:from-black/50 md:via-black/25 md:via-35% md:to-transparent md:to-65%",
     bloque: "md:text-center",
     item: "md:mx-auto",
   },
   right: {
-    velo: "md:bg-gradient-to-l md:from-black/85 md:via-black/45 md:to-transparent",
+    velo: "md:bg-gradient-to-l md:from-black/65 md:via-black/35 md:via-30% md:to-transparent md:to-55%",
     bloque: "md:text-right",
     item: "md:ml-auto",
   },
@@ -218,9 +223,7 @@ export function HeroSection({ imagenes }: { imagenes: PiezaHero[] }) {
                   // tercio del master.
                   className={cn(
                     "object-cover md:object-center",
-                    imagen.movil
-                      ? "hidden md:block"
-                      : imagen.encuadreMovil
+                    imagen.movil ? "hidden md:block" : imagen.encuadreMovil
                   )}
                 />
               </CarouselItem>
@@ -232,11 +235,13 @@ export function HeroSection({ imagenes }: { imagenes: PiezaHero[] }) {
       {/* Velo de legibilidad. Cambia de EJE con el breakpoint porque el texto
           también lo hace: en móvil el copy va ABAJO, a la izquierda, así que el
           velo sube desde el borde inferior; desde `md` barre hacia el lado de
-          la `alineacion`, que es donde el arte deja el aire. */}
+          la `alineacion`, que es donde el arte deja el aire. En ambos casos
+          se apaga donde termina el texto: la mitad superior de la foto en
+          móvil queda limpia. */}
       <div
         aria-hidden="true"
         className={cn(
-          "pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black/80 via-black/40 to-transparent",
+          "pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black/70 via-black/35 via-25% to-transparent to-50%",
           estilo.velo
         )}
       />
