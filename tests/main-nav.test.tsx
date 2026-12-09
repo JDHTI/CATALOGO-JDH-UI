@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { render, screen } from "@testing-library/react"
 
+import { BlogNavLink } from "@/components/layout/blog-nav-link"
 import { MainNav } from "@/components/layout/main-nav"
+import { TooltipProvider } from "@/components/ui/tooltip"
 
 const mocks = vi.hoisted(() => ({ useCategorias: vi.fn() }))
 vi.mock("@/modules/catalogo/hooks/use-productos", () => ({
@@ -70,9 +72,20 @@ describe("accesos a categorías del header", () => {
     }
   )
 
-  it("enlaza el blog corporativo en una pestaña nueva", () => {
+  it("ya no lleva el blog: vive en la barra superior (BlogNavLink)", () => {
     render(<MainNav />)
-    const blog = screen.getByRole("link", { name: /^Blog/ })
+    expect(screen.queryByRole("link", { name: /blog/i })).toBeNull()
+  })
+})
+
+describe("acceso al blog de la barra superior", () => {
+  it("enlaza el blog corporativo en una pestaña nueva", () => {
+    render(
+      <TooltipProvider>
+        <BlogNavLink />
+      </TooltipProvider>
+    )
+    const blog = screen.getByRole("link", { name: /^Ir al blog/ })
     expect(blog.getAttribute("href")).toBe("https://jdh.com.co")
     expect(blog.getAttribute("target")).toBe("_blank")
     expect(blog.getAttribute("rel")).toContain("noopener")

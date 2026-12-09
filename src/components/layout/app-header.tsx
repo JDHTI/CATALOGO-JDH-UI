@@ -9,6 +9,7 @@ import { CarritoNavLink } from "@/modules/carrito/components/carrito-nav-link"
 import { FavoritosNavLink } from "@/modules/favoritos/components/favoritos-nav-link"
 
 import { AuthActions } from "./auth-actions"
+import { BlogNavLink } from "./blog-nav-link"
 import { IconNavLink } from "./icon-nav-link"
 import { ProductSearchBar } from "./product-search-bar"
 
@@ -42,6 +43,14 @@ export function AppHeader() {
 
         <div className="hidden min-w-0 shrink-0 items-center gap-1 justify-self-end md:flex">
           <div className="hidden items-center gap-1 md:flex">
+            {/* El blog es externo e institucional, no una acción personal:
+                va solo, separado por un divisor del grupo favoritos-listas-
+                carrito. */}
+            <BlogNavLink />
+            <span
+              aria-hidden
+              className="mx-1 h-6 w-px bg-[var(--color-ink-border)]"
+            />
             <FavoritosNavLink />
             <IconNavLink
               href="/listas"
