@@ -7,6 +7,16 @@ import { cn } from "@/lib/utils"
 /** A partir de aquí el badge muestra "99+" en vez del número exacto. */
 const TOPE_BADGE = 99
 
+/**
+ * Clases del enlace y del ícono, exportadas para los botones-ícono de la
+ * barra que no son una ruta interna (el blog, externo): mismo tamaño, hover
+ * y anillo de foco sin duplicar las cadenas.
+ */
+export const ICON_NAV_LINK_CLASSES =
+  "group/icon-link relative inline-flex size-9 items-center justify-center rounded-lg text-[var(--color-on-ink)] transition-colors hover:bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus-on-ink)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-ink)]"
+export const ICON_NAV_ICON_CLASSES =
+  "size-5 transition-[transform,filter,color] duration-200 ease-out group-hover/icon-link:scale-[1.12] group-hover/icon-link:drop-shadow-[0_0_7px_var(--color-on-ink-muted)] group-focus-visible/icon-link:scale-[1.08] motion-reduce:transition-none motion-reduce:transform-none"
+
 interface IconNavLinkProps {
   href: `/${string}`
   icon: LucideIcon
@@ -44,14 +54,9 @@ export function IconNavLink({
       href={href as Route}
       aria-label={etiqueta}
       title={etiqueta}
-      className={cn(
-        "group/icon-link relative inline-flex size-9 items-center justify-center rounded-lg text-[var(--color-on-ink)] transition-colors hover:bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus-on-ink)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-ink)]",
-        className
-      )}
+      className={cn(ICON_NAV_LINK_CLASSES, className)}
     >
-      <Icon
-        className="size-5 transition-[transform,filter,color] duration-200 ease-out group-hover/icon-link:scale-[1.12] group-hover/icon-link:drop-shadow-[0_0_7px_var(--color-on-ink-muted)] group-focus-visible/icon-link:scale-[1.08] motion-reduce:transition-none motion-reduce:transform-none"
-      />
+      <Icon className={ICON_NAV_ICON_CLASSES} />
       {count > 0 ? (
         <span
           aria-hidden
